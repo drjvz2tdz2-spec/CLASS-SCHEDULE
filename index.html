@@ -28,22 +28,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 <body>
 <header><h1>CLASS SCHEDULE</h1><p>三者懇談 希望日時調整システム｜スマホ試作版</p></header>
 <main>
-<div class="card">
- <div class="card" id="scheduleCard">
-  <h2>クラス別・懇談スケジュール</h2>
-  <p class="muted">クラスを選択し、カレンダーの日付をタップすると、その日の時間割を確認できます。</p>
-  <label>表示クラス</label>
-  <select id="scheduleClass" onchange="renderTeacherCalendar()"></select>
-  <div class="monthhead">
-    <button class="light" onclick="changeTeacherMonth(-1)">‹</button>
-    <strong id="teacherMonthLabel"></strong>
-    <button class="light" onclick="changeTeacherMonth(1)">›</button>
-  </div>
- <div class="tabs"><button id="parentTab" class="active" onclick="switchView('parent')">保護者画面</button><button id="teacherTab" class="light" onclick="switchView('teacher')">先生画面</button></div>
- <p class="muted" style="margin-bottom:0">※ 架空データ専用の操作デモです。入力内容はこのiPhoneのブラウザ内だけに保存されます。他の端末や保護者とは共有されません。</p>
-</div>
-<section id="parentView">
- <div class="card" id="loginCard">
+ 
   <h2>保護者ログイン</h2>
   <div class="notice">お子さまのクラスを確認してから、配布された認証コードを入力してください。試作では下記のデモコードを使います。</div>
   <label>クラス</label><select id="classSelect"></select>
@@ -65,6 +50,22 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
  </div>
 </section>
 <section id="teacherView" class="hidden">
+ <div class="card">
+ <div class="card" id="scheduleCard">
+  <h2>クラス別・懇談スケジュール</h2>
+  <p class="muted">クラスを選択し、カレンダーの日付をタップすると、その日の時間割を確認できます。</p>
+  <label>表示クラス</label>
+  <select id="scheduleClass" onchange="renderTeacherCalendar()"></select>
+  <div class="monthhead">
+    <button class="light" onclick="changeTeacherMonth(-1)">‹</button>
+    <strong id="teacherMonthLabel"></strong>
+    <button class="light" onclick="changeTeacherMonth(1)">›</button>
+  </div>
+ <div class="tabs"><button id="parentTab" class="active" onclick="switchView('parent')">保護者画面</button><button id="teacherTab" class="light" onclick="switchView('teacher')">先生画面</button></div>
+ <p class="muted" style="margin-bottom:0">※ 架空データ専用の操作デモです。入力内容はこのiPhoneのブラウザ内だけに保存されます。他の端末や保護者とは共有されません。</p>
+</div>
+<section id="parentView">
+ <div class="card" id="loginCard">
  <div class="card">
   <div class="calendar" id="teacherCalendar"></div>
   <p class="muted" id="teacherDateLabel">日付を選択してください。</p>
