@@ -29,6 +29,22 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 <header><h1>CLASS SCHEDULE</h1><p>三者懇談 希望日時調整システム｜スマホ試作版</p></header>
 <main>
 <div class="card">
+ <div class="card" id="scheduleCard">
+  <h2>クラス別・懇談スケジュール</h2>
+  <p class="muted">クラスを選択し、カレンダーの日付をタップすると、その日の時間割を確認できます。</p>
+  <label>表示クラス</label>
+  <select id="scheduleClass" onchange="renderTeacherCalendar()"></select>
+  <div class="monthhead">
+    <button class="light" onclick="changeTeacherMonth(-1)">‹</button>
+    <strong id="teacherMonthLabel"></strong>
+    <button class="light" onclick="changeTeacherMonth(1)">›</button>
+  </div>
+  <div class="calendar" id="teacherCalendar"></div>
+  <p class="muted" id="teacherDateLabel">日付を選択してください。</p>
+  <h3>選択日の時間割</h3>
+  <div id="dailySchedule"></div>
+  <button class="light" onclick="window.print()">時間割を印刷する</button>
+</div>
  <div class="tabs"><button id="parentTab" class="active" onclick="switchView('parent')">保護者画面</button><button id="teacherTab" class="light" onclick="switchView('teacher')">先生画面</button></div>
  <p class="muted" style="margin-bottom:0">※ 架空データ専用の操作デモです。入力内容はこのiPhoneのブラウザ内だけに保存されます。他の端末や保護者とは共有されません。</p>
 </div>
@@ -94,6 +110,100 @@ function autoAllocate(){let cid=document.getElementById('dashboardClass').value;
 function renderAllocationTable(){let cid=document.getElementById('dashboardClass').value,rows=state.allocations.filter(a=>!cid||a.classId===cid);document.getElementById('allocationResults').innerHTML=rows.length?`<h3>割り当て結果</h3><div class="scroll"><table><tr><th>家庭ID</th><th>クラス</th><th>日付・時間</th><th>希望</th><th>状態</th></tr>${rows.map(a=>{let s=Object.values(SLOTS).flat().find(x=>x.id===a.slotId);return `<tr><td>${a.familyId}</td><td>${className(a.classId)}</td><td>${s?s.date+' '+s.start:'-'}</td><td>${a.rank||'-'}</td><td>${a.status}</td></tr>`}).join('')}</table></div>`:''}
 function renderCodes(){document.getElementById('demoCodes').innerHTML='<table><tr><th>クラス</th><th>先頭家庭のコード</th></tr>'+CLASS_LIST.map(c=>{let f=FAMILIES.find(x=>x.classId===c.id);return `<tr><td>${c.name}</td><td>${f.code}</td></tr>`}).join('')+'</table>'}
 function exportCsv(){let rows=[['家庭ID','クラス','第1希望','第2希望','第3希望','備考','別日程相談']];Object.values(state.responses).forEach(r=>rows.push([r.familyId,className(r.classId),r.p1,r.p2,r.p3,r.remarks,r.alternate?'希望する':'']));let csv='\uFEFF'+rows.map(r=>r.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\r\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='class-schedule-demo.csv';a.click();URL.revokeObjectURL(a.href)}
-init();
+let teacherMonth=new Date(2027,1,1);
+let teacherSelectedDate='2027-02-08';
+
+function initTeacherSchedule(){
+  const sel=document.getElementById('scheduleClass');
+  CLASS_LIST.forEach(c=>sel.add(new Option(c.name,c.id)));
+  renderTeacherCalendar();
+}
+
+function changeTeacherMonth(delta){
+  teacherMonth=new Date(
+    teacherMonth.getFullYear(),
+    teacherMonth.getMonth()+delta,
+    1
+  );
+  renderTeacherCalendar();
+}
+
+function renderTeacherCalendar(){
+  const cid=document.getElementById('scheduleClass').value;
+  const y=teacherMonth.getFullYear();
+  const m=teacherMonth.getMonth();
+  document.getElementById('teacherMonthLabel').textContent=
+    `${y}年${m+1}月`;
+
+  const el=document.getElementById('teacherCalendar');
+  el.innerHTML=['日','月','火','水','木','金','土']
+    .map(x=>`<div class="dow">${x}</div>`).join('');
+
+  const first=new Date(y,m,1).getDay();
+  const last=new Date(y,m+1,0).getDate();
+
+  for(let i=0;i<first;i++){
+    el.insertAdjacentHTML('beforeend','<div></div>');
+  }
+
+  for(let d=1;d<=last;d++){
+    const date=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const available=MEETING_DAYS.includes(date);
+    const count=state.allocations.filter(a=>{
+      if(a.classId!==cid||!a.slotId)return false;
+      return a.slotId.split('|')[1]===date;
+    }).length;
+
+    el.insertAdjacentHTML('beforeend',`
+      <button class="day ${available?'available':''} ${teacherSelectedDate===date?'chosen':''}"
+        ${available?'':'disabled'}
+        onclick="chooseTeacherDate('${date}')">
+        ${d}${count?`<br><small>${count}件</small>`:''}
+      </button>
+    `);
+  }
+  renderDailySchedule();
+}
+
+function chooseTeacherDate(date){
+  teacherSelectedDate=date;
+  renderTeacherCalendar();
+}
+
+function renderDailySchedule(){
+  const cid=document.getElementById('scheduleClass').value;
+  const date=teacherSelectedDate;
+  document.getElementById('teacherDateLabel').textContent=
+    `${className(cid)}｜${date}`;
+
+  const slots=(SLOTS[cid]||[]).filter(s=>s.date===date);
+  const allocations=state.allocations.filter(a=>a.classId===cid);
+
+  if(!slots.length){
+    document.getElementById('dailySchedule').innerHTML=
+      '<p class="muted">この日は懇談日ではありません。</p>';
+    return;
+  }
+
+  document.getElementById('dailySchedule').innerHTML=`
+    <div class="scroll">
+      <table>
+        <tr><th>時間</th><th>家庭</th><th>状態</th></tr>
+        ${slots.map(s=>{
+          const a=allocations.find(x=>x.slotId===s.id);
+          const f=a?FAMILIES.find(x=>x.id===a.familyId):null;
+          return `<tr>
+            <td>${s.start}〜${s.end}</td>
+            <td>${f?f.student:'-'}</td>
+            <td>${f?'割当済み':'空き'}</td>
+          </tr>`;
+        }).join('')}
+      </table>
+    </div>
+  `;
+}
+
+initTeacherSchedule();
+ init();
 </script>
 </body></html>
