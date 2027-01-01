@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#203b63"><title>CLASS SCHEDULE</title>
+<style>
+:root{--navy:#203b63;--blue:#2d639c;--pale:#edf4fb;--line:#dce4ee;--ink:#202b39;--muted:#687789;--bg:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}
+header{background:var(--navy);color:white;padding:20px 17px 17px}header h1{font-size:21px;letter-spacing:.04em;margin:0}header p{margin:5px 0 0;color:#d7e5f5;font-size:12px}
+main{max-width:760px;margin:auto;padding:14px 12px 40px}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:16px;margin:12px 0;box-shadow:0 3px 12px #203b6308}
+h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:16px 0 8px}.muted{color:var(--muted);font-size:12px;line-height:1.6}
+label{display:block;font-size:13px;font-weight:650;margin:12px 0 5px}input,select,textarea{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:white;color:var(--ink)}textarea{resize:vertical}
+button{font:inherit;border:0;border-radius:11px;padding:12px 14px;background:var(--blue);color:white;font-weight:700;width:100%;margin-top:10px;cursor:pointer}
+button.light{background:#eaf0f7;color:var(--navy)}button:disabled{opacity:.35}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tabs button{margin:0}.tabs button.active{background:var(--navy)}.hidden{display:none!important}
+.pill{display:inline-block;background:var(--pale);color:var(--blue);font-size:12px;font-weight:700;padding:5px 10px;border-radius:20px}
+.notice{background:#fff7df;border:1px solid #f0dfa9;padding:11px;border-radius:10px;color:#715615;font-size:12px;line-height:1.6}
+.success{color:#17663a;background:#e9f7ef;padding:10px;border-radius:9px;font-size:13px;margin-top:9px}.error{color:#a22;background:#fff0f0;padding:10px;border-radius:9px;font-size:13px;margin-top:9px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pref{border:1px solid var(--line);border-radius:12px;padding:11px;margin:10px 0}.pref b{font-size:13px;color:var(--navy)}
+.monthhead{display:flex;align-items:center;justify-content:space-between;margin:8px 0}.monthhead strong{font-size:14px}.monthhead button{width:auto;margin:0;padding:7px 12px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.dow{text-align:center;font-size:11px;color:var(--muted);padding:4px 0}.day{padding:9px 0;margin:0;border-radius:9px;background:#f0f3f7;color:#42536a;font-size:13px}.day.available{background:#e5f0fc;color:#164d83}.day.chosen{background:var(--navy);color:white}.day:disabled{opacity:.28}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#f3f6fa;border-radius:10px;padding:10px}.stat strong{display:block;font-size:21px;color:var(--navy)}.stat span{font-size:11px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:9px 5px;border-bottom:1px solid var(--line);vertical-align:top}.scroll{overflow-x:auto}
+.smallbtn{width:auto;padding:7px 10px;font-size:12px;margin:3px 0}
+@media(min-width:600px){main{padding-top:22px}.card{padding:20px}}
+</style>
+</head>
+<body>
+<header><h1>CLASS SCHEDULE</h1><p>三者懇談 希望日時調整システム｜スマホ試作版</p></header>
+<main>
+<div class="card">
+ <div class="tabs"><button id="parentTab" class="active" onclick="switchView('parent')">保護者画面</button><button id="teacherTab" class="light" onclick="switchView('teacher')">先生画面</button></div>
+ <p class="muted" style="margin-bottom:0">※ 架空データ専用の操作デモです。入力内容はこのiPhoneのブラウザ内だけに保存されます。他の端末や保護者とは共有されません。</p>
+</div>
+<section id="parentView">
+ <div class="card" id="loginCard">
+  <h2>保護者ログイン</h2>
+  <div class="notice">お子さまのクラスを確認してから、配布された認証コードを入力してください。試作では下記のデモコードを使います。</div>
+  <label>クラス</label><select id="classSelect"></select>
+  <label>家庭用デモ認証コード</label><input id="accessCode" placeholder="例：DEMO1101" autocapitalize="characters">
+  <button onclick="login()">ログインして希望日時を入力</button><div id="loginMessage"></div>
+ </div>
+ <div class="card hidden" id="formCard">
+  <span class="pill" id="classPill"></span><h2 id="studentHeading" style="margin-top:10px">希望日時の入力</h2>
+  <p class="muted">都合のよい日時を第1〜第3希望まで選んでください。希望順位ごとに日付と時間を選べます。</p>
+  <div class="notice">提出期限：2027年2月5日（金）23:59<br>試作上の期限です。実際の学校日程ではありません。</div>
+  <h3>日程カレンダー</h3><div class="monthhead"><button class="light" onclick="changeMonth(-1)">‹</button><strong id="monthLabel"></strong><button class="light" onclick="changeMonth(1)">›</button></div>
+  <div class="calendar" id="calendar"></div>
+  <p class="muted" id="dateHint">カレンダーの青い日付をタップしてください。</p>
+  <div id="preferenceFields"></div>
+  <label>備考（任意）</label><textarea id="remarks" rows="3" maxlength="500" placeholder="日程調整にあたり伝えておきたいこと"></textarea>
+  <label style="display:flex;gap:9px;align-items:center;font-weight:500"><input id="alternate" type="checkbox" style="width:20px;height:20px;margin:0"> 希望日時での調整が難しい場合、別日程での相談を希望します</label>
+  <button onclick="savePreferences()">希望を送信・更新する</button><div id="saveMessage"></div>
+  <button class="light" onclick="logout()">ログアウト</button>
+ </div>
+</section>
+<section id="teacherView" class="hidden">
+ <div class="card">
+  <h2>先生・学校管理者ダッシュボード</h2>
+  <div class="notice">試作画面です。本番では先生アカウント認証と、担任は自分のクラスのみ・学校管理者は全クラスという権限設定が必要です。</div>
+  <label>表示クラス</label><select id="dashboardClass" onchange="renderDashboard()"><option value="">学校全体（16クラス）</option></select>
+  <div id="dashboardStats"></div>
+  <h3>自動割り当て</h3><p class="muted">第1希望を優先し、次に第2・第3希望を順に割り当てます。同順位で競合した場合は、架空の家庭ID順です。最適解を保証する正式アルゴリズムではありません。</p>
+  <button onclick="autoAllocate()">自動割り当てを実行</button><div id="allocationMessage"></div>
+  <div id="allocationResults"></div>
+  <h3>提出状況・未提出家庭</h3><div id="familyStatus"></div>
+  <button class="light" onclick="exportCsv()">提出データをCSV出力</button>
+ </div>
+ <div class="card"><h2>デモ認証コード一覧</h2><p class="muted">操作テスト用。実在の家庭には使用しないでください。</p><div class="scroll" id="demoCodes"></div></div>
+</section>
+</main>
+<script>
+const CLASS_LIST=[];for(let g=1;g<=3;g++)for(let c=1;c<=5;c++)CLASS_LIST.push({id:`${g}-${c}`,name:`${g}年${c}組`});CLASS_LIST.push({id:'6',name:'6組'});
+const FAMILIES=[];CLASS_LIST.forEach(cl=>{let n=cl.id==='6'?8:24;for(let i=1;i<=n;i++){let num=cl.id.replace('-','');FAMILIES.push({id:`F-${num}-${String(i).padStart(2,'0')}`,classId:cl.id,student:`架空生徒${num}-${String(i).padStart(2,'0')}`,code:`DEMO${num}${String(i).padStart(2,'0')}`})}});
+const MEETING_DAYS=['2027-02-08','2027-02-09','2027-02-10','2027-02-12'];
+const SLOTS={};CLASS_LIST.forEach(c=>{MEETING_DAYS.forEach(day=>{for(let m=13*60;m<16*60;m+=15){let t=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');let id=`${c.id}|${day}|${t(m)}`;(SLOTS[c.id]??=[]).push({id,date:day,start:t(m),end:t(m+15)})}})});
+const STORAGE='classScheduleDemoV1';let state=JSON.parse(localStorage.getItem(STORAGE)||'{"responses":{},"allocations":[]}');let activeFamily=null,month=new Date(2027,1,1),selectedDates={};
+function persist(){localStorage.setItem(STORAGE,JSON.stringify(state))}
+function className(id){return CLASS_LIST.find(c=>c.id===id)?.name||id}
+function switchView(v){document.getElementById('parentView').classList.toggle('hidden',v!=='parent');document.getElementById('teacherView').classList.toggle('hidden',v!=='teacher');document.getElementById('parentTab').classList.toggle('active',v==='parent');document.getElementById('parentTab').classList.toggle('light',v!=='parent');document.getElementById('teacherTab').classList.toggle('active',v==='teacher');document.getElementById('teacherTab').classList.toggle('light',v!=='teacher');if(v==='teacher')renderDashboard()}
+function init(){const c=document.getElementById('classSelect'),d=document.getElementById('dashboardClass');CLASS_LIST.forEach(x=>{c.add(new Option(x.name,x.id));d.add(new Option(x.name,x.id))});renderPrefs();renderCalendar();renderCodes()}
+function message(id,text,ok=false){let el=document.getElementById(id);el.className=ok?'success':'error';el.textContent=text}
+function login(){let cid=document.getElementById('classSelect').value,code=document.getElementById('accessCode').value.trim().toUpperCase();let f=FAMILIES.find(x=>x.classId===cid&&x.code===code);if(!f){message('loginMessage','クラスまたは認証コードが違います。デモコードを確認してください。');return}activeFamily=f;document.getElementById('loginCard').classList.add('hidden');document.getElementById('formCard').classList.remove('hidden');document.getElementById('classPill').textContent=className(cid);document.getElementById('studentHeading').textContent=f.student+' さんの希望日時';let r=state.responses[f.id];if(r){document.getElementById('remarks').value=r.remarks||'';document.getElementById('alternate').checked=!!r.alternate;[1,2,3].forEach(n=>{let slot=SLOTS[cid].find(s=>s.id===r['p'+n]);if(slot){selectedDates[n]=slot.date;document.getElementById('date'+n).value=slot.date;fillTimes(n);document.getElementById('time'+n).value=slot.id}})}}
+function logout(){activeFamily=null;document.getElementById('formCard').classList.add('hidden');document.getElementById('loginCard').classList.remove('hidden');document.getElementById('accessCode').value='';}
+function renderPrefs(){let el=document.getElementById('preferenceFields');el.innerHTML='';[1,2,3].forEach(n=>{el.insertAdjacentHTML('beforeend',`<div class="pref"><b>第${n}希望</b><div class="grid2"><div><label>日付</label><select id="date${n}" onchange="selectedDates[${n}]=this.value;fillTimes(${n})"><option value="">日付を選択</option>${MEETING_DAYS.map(d=>`<option value="${d}">${d.replaceAll('-','/')}</option>`).join('')}</select></div><div><label>時間（15分単位）</label><select id="time${n}"><option value="">時間を選択</option></select></div></div></div>`)});}
+function fillTimes(n){let date=document.getElementById('date'+n).value,sel=document.getElementById('time'+n);sel.innerHTML='<option value="">時間を選択</option>';if(!activeFamily||!date)return;SLOTS[activeFamily.classId].filter(s=>s.date===date).forEach(s=>sel.add(new Option(s.start+'〜'+s.end,s.id)))}
+function renderCalendar(){let y=month.getFullYear(),m=month.getMonth();document.getElementById('monthLabel').textContent=`${y}年${m+1}月`;let el=document.getElementById('calendar');el.innerHTML=['日','月','火','水','木','金','土'].map(x=>`<div class="dow">${x}</div>`).join('');let first=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate();for(let i=0;i<first;i++)el.insertAdjacentHTML('beforeend','<div></div>');for(let d=1;d<=last;d++){let key=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,avail=MEETING_DAYS.includes(key);el.insertAdjacentHTML('beforeend',`<button class="day ${avail?'available':''}" ${avail?'':'disabled'} onclick="calendarChoose('${key}')">${d}</button>`)}}
+function changeMonth(delta){month=new Date(month.getFullYear(),month.getMonth()+delta,1);renderCalendar()}
+function calendarChoose(date){let next=[1,2,3].find(n=>!document.getElementById('date'+n).value)||1;document.getElementById('date'+next).value=date;fillTimes(next);document.getElementById('dateHint').textContent=date+' を第'+next+'希望の日付に設定しました。時間を選んでください。';document.getElementById('date'+next).scrollIntoView({behavior:'smooth',block:'center'})}
+function savePreferences(){if(!activeFamily)return;let prefs=[1,2,3].map(n=>document.getElementById('time'+n).value);let selected=prefs.filter(Boolean);if(!selected.length){message('saveMessage','希望日時を少なくとも1つ選んでください。');return}if(new Set(selected).size!==selected.length){message('saveMessage','同じ日時を複数の希望順位に選ぶことはできません。');return}state.responses[activeFamily.id]={familyId:activeFamily.id,classId:activeFamily.classId,p1:prefs[0],p2:prefs[1],p3:prefs[2],remarks:document.getElementById('remarks').value,alternate:document.getElementById('alternate').checked,updatedAt:new Date().toISOString()};state.allocations=[];persist();message('saveMessage','希望を保存しました。試作では何度でも更新できます。',true)}
+function filteredFamilies(){let cid=document.getElementById('dashboardClass').value;return FAMILIES.filter(f=>!cid||f.classId===cid)}
+function renderDashboard(){let fs=filteredFamilies(),rs=Object.values(state.responses).filter(r=>!document.getElementById('dashboardClass').value||r.classId===document.getElementById('dashboardClass').value),submitted=new Set(rs.map(r=>r.familyId));document.getElementById('dashboardStats').innerHTML=`<div class="statgrid"><div class="stat"><strong>${fs.length}</strong><span>対象家庭</span></div><div class="stat"><strong>${submitted.size}</strong><span>提出済み</span></div><div class="stat"><strong>${fs.length-submitted.size}</strong><span>未提出</span></div></div><p class="muted">提出率：${fs.length?Math.round(submitted.size/fs.length*100):0}%</p>`;let missing=fs.filter(f=>!submitted.has(f.id));document.getElementById('familyStatus').innerHTML=missing.length?`<p class="muted">未提出家庭 ${missing.length}件</p><div class="scroll"><table><tr><th>クラス</th><th>生徒名（架空）</th><th>家庭ID</th></tr>${missing.map(f=>`<tr><td>${className(f.classId)}</td><td>${f.student}</td><td>${f.id}</td></tr>`).join('')}</table></div>`:'<p class="success">対象家庭はすべて提出済みです。</p>';renderAllocationTable()}
+function autoAllocate(){let cid=document.getElementById('dashboardClass').value;let responses=Object.values(state.responses).filter(r=>!cid||r.classId===cid).sort((a,b)=>a.familyId.localeCompare(b.familyId));let used=new Set(),assigned=new Set(),out=[];for(let rank=1;rank<=3;rank++){responses.forEach(r=>{if(assigned.has(r.familyId))return;let id=r['p'+rank];if(!id)return;let key=r.classId+'|'+id;if(!used.has(key)){used.add(key);assigned.add(r.familyId);out.push({familyId:r.familyId,classId:r.classId,slotId:id,rank,status:'割当済み'})}})}responses.forEach(r=>{if(!assigned.has(r.familyId))out.push({familyId:r.familyId,classId:r.classId,slotId:'',rank:'',status:'未割当'})});state.allocations=out;persist();document.getElementById('allocationMessage').className='success';document.getElementById('allocationMessage').textContent=`割り当て結果：${assigned.size}家庭／未割り当て ${responses.length-assigned.size}家庭。先生が内容を確認してから確定する想定です。`;renderAllocationTable()}
+function renderAllocationTable(){let cid=document.getElementById('dashboardClass').value,rows=state.allocations.filter(a=>!cid||a.classId===cid);document.getElementById('allocationResults').innerHTML=rows.length?`<h3>割り当て結果</h3><div class="scroll"><table><tr><th>家庭ID</th><th>クラス</th><th>日付・時間</th><th>希望</th><th>状態</th></tr>${rows.map(a=>{let s=Object.values(SLOTS).flat().find(x=>x.id===a.slotId);return `<tr><td>${a.familyId}</td><td>${className(a.classId)}</td><td>${s?s.date+' '+s.start:'-'}</td><td>${a.rank||'-'}</td><td>${a.status}</td></tr>`}).join('')}</table></div>`:''}
+function renderCodes(){document.getElementById('demoCodes').innerHTML='<table><tr><th>クラス</th><th>先頭家庭のコード</th></tr>'+CLASS_LIST.map(c=>{let f=FAMILIES.find(x=>x.classId===c.id);return `<tr><td>${c.name}</td><td>${f.code}</td></tr>`}).join('')+'</table>'}
+function exportCsv(){let rows=[['家庭ID','クラス','第1希望','第2希望','第3希望','備考','別日程相談']];Object.values(state.responses).forEach(r=>rows.push([r.familyId,className(r.classId),r.p1,r.p2,r.p3,r.remarks,r.alternate?'希望する':'']));let csv='\uFEFF'+rows.map(r=>r.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\r\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='class-schedule-demo.csv';a.click();URL.revokeObjectURL(a.href)}
+init();
+</script>
+</body></html>
