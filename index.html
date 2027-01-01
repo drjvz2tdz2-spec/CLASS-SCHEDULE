@@ -28,62 +28,76 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 <body>
 <header><h1>CLASS SCHEDULE</h1><p>三者懇談 希望日時調整システム｜スマホ試作版</p></header>
 <main>
- 
-  <h2>保護者ログイン</h2>
-  <div class="notice">お子さまのクラスを確認してから、配布された認証コードを入力してください。試作では下記のデモコードを使います。</div>
-  <label>クラス</label><select id="classSelect"></select>
-  <label>家庭用デモ認証コード</label><input id="accessCode" placeholder="例：DEMO1101" autocapitalize="characters">
-  <button onclick="login()">ログインして希望日時を入力</button><div id="loginMessage"></div>
- </div>
- <div class="card hidden" id="formCard">
-  <span class="pill" id="classPill"></span><h2 id="studentHeading" style="margin-top:10px">希望日時の入力</h2>
-  <p class="muted">都合のよい日時を第1〜第3希望まで選んでください。希望順位ごとに日付と時間を選べます。</p>
-  <div class="notice">提出期限：2027年2月5日（金）23:59<br>試作上の期限です。実際の学校日程ではありません。</div>
-  <h3>日程カレンダー</h3><div class="monthhead"><button class="light" onclick="changeMonth(-1)">‹</button><strong id="monthLabel"></strong><button class="light" onclick="changeMonth(1)">›</button></div>
-  <div class="calendar" id="calendar"></div>
-  <p class="muted" id="dateHint">カレンダーの青い日付をタップしてください。</p>
-  <div id="preferenceFields"></div>
-  <label>備考（任意）</label><textarea id="remarks" rows="3" maxlength="500" placeholder="日程調整にあたり伝えておきたいこと"></textarea>
-  <label style="display:flex;gap:9px;align-items:center;font-weight:500"><input id="alternate" type="checkbox" style="width:20px;height:20px;margin:0"> 希望日時での調整が難しい場合、別日程での相談を希望します</label>
-  <button onclick="savePreferences()">希望を送信・更新する</button><div id="saveMessage"></div>
-  <button class="light" onclick="logout()">ログアウト</button>
- </div>
-</section>
-<section id="teacherView" class="hidden">
- <div class="card">
- <div class="card" id="scheduleCard">
-  <h2>クラス別・懇談スケジュール</h2>
-  <p class="muted">クラスを選択し、カレンダーの日付をタップすると、その日の時間割を確認できます。</p>
-  <label>表示クラス</label>
-  <select id="scheduleClass" onchange="renderTeacherCalendar()"></select>
-  <div class="monthhead">
-    <button class="light" onclick="changeTeacherMonth(-1)">‹</button>
-    <strong id="teacherMonthLabel"></strong>
-    <button class="light" onclick="changeTeacherMonth(1)">›</button>
+<div class="card">
+  <div class="tabs">
+    <button id="parentTab" class="active" onclick="switchView('parent')">保護者画面</button>
+    <button id="teacherTab" class="light" onclick="switchView('teacher')">先生画面</button>
   </div>
- <div class="tabs"><button id="parentTab" class="active" onclick="switchView('parent')">保護者画面</button><button id="teacherTab" class="light" onclick="switchView('teacher')">先生画面</button></div>
- <p class="muted" style="margin-bottom:0">※ 架空データ専用の操作デモです。入力内容はこのiPhoneのブラウザ内だけに保存されます。他の端末や保護者とは共有されません。</p>
+  <p class="muted" style="margin-bottom:0">※ 架空データ専用の操作デモです。入力内容はこのiPhoneのブラウザ内だけに保存されます。他の端末や保護者とは共有されません。</p>
 </div>
+
 <section id="parentView">
- <div class="card" id="loginCard">
- <div class="card">
-  <div class="calendar" id="teacherCalendar"></div>
-  <p class="muted" id="teacherDateLabel">日付を選択してください。</p>
-  <h3>選択日の時間割</h3>
-  <div id="dailySchedule"></div>
-  <button class="light" onclick="window.print()">時間割を印刷する</button>
-</div>
-  <h2>先生・学校管理者ダッシュボード</h2>
-  <div class="notice">試作画面です。本番では先生アカウント認証と、担任は自分のクラスのみ・学校管理者は全クラスという権限設定が必要です。</div>
-  <label>表示クラス</label><select id="dashboardClass" onchange="renderDashboard()"><option value="">学校全体（16クラス）</option></select>
-  <div id="dashboardStats"></div>
-  <h3>自動割り当て</h3><p class="muted">第1希望を優先し、次に第2・第3希望を順に割り当てます。同順位で競合した場合は、架空の家庭ID順です。最適解を保証する正式アルゴリズムではありません。</p>
-  <button onclick="autoAllocate()">自動割り当てを実行</button><div id="allocationMessage"></div>
-  <div id="allocationResults"></div>
-  <h3>提出状況・未提出家庭</h3><div id="familyStatus"></div>
-  <button class="light" onclick="exportCsv()">提出データをCSV出力</button>
- </div>
- <div class="card"><h2>デモ認証コード一覧</h2><p class="muted">操作テスト用。実在の家庭には使用しないでください。</p><div class="scroll" id="demoCodes"></div></div>
+  <div class="card" id="loginCard">
+    <h2>保護者ログイン</h2>
+    <div class="notice">お子さまのクラスを確認してから、配布された認証コードを入力してください。試作では下記のデモコードを使います。</div>
+    <label>クラス</label><select id="classSelect"></select>
+    <label>家庭用デモ認証コード</label><input id="accessCode" placeholder="例：DEMO1101" autocapitalize="characters">
+    <button onclick="login()">ログインして希望日時を入力</button><div id="loginMessage"></div>
+  </div>
+
+  <div class="card hidden" id="formCard">
+    <span class="pill" id="classPill"></span><h2 id="studentHeading" style="margin-top:10px">希望日時の入力</h2>
+    <p class="muted">都合のよい日時を第1〜第3希望まで選んでください。</p>
+    <div class="notice">提出期限：2027年2月5日（金）23:59<br>試作上の期限です。</div>
+    <h3>日程カレンダー</h3>
+    <div class="monthhead"><button class="light" onclick="changeMonth(-1)">‹</button><strong id="monthLabel"></strong><button class="light" onclick="changeMonth(1)">›</button></div>
+    <div class="calendar" id="calendar"></div>
+    <p class="muted" id="dateHint">カレンダーの青い日付をタップしてください。</p>
+    <div id="preferenceFields"></div>
+    <label>備考（任意）</label><textarea id="remarks" rows="3" maxlength="500"></textarea>
+    <label style="display:flex;gap:9px;align-items:center;font-weight:500"><input id="alternate" type="checkbox" style="width:20px;height:20px;margin:0"> 希望日時での調整が難しい場合、別日程での相談を希望します</label>
+    <button onclick="savePreferences()">希望を送信・更新する</button><div id="saveMessage"></div>
+    <button class="light" onclick="logout()">ログアウト</button>
+  </div>
+</section>
+
+<section id="teacherView" class="hidden">
+  <div class="card" id="scheduleCard">
+    <h2>クラス別・懇談スケジュール</h2>
+    <p class="muted">クラスを選択し、カレンダーの日付をタップすると、その日の時間割を確認できます。</p>
+    <label>表示クラス</label>
+    <select id="scheduleClass" onchange="renderTeacherCalendar()"></select>
+    <div class="monthhead">
+      <button class="light" onclick="changeTeacherMonth(-1)">‹</button>
+      <strong id="teacherMonthLabel"></strong>
+      <button class="light" onclick="changeTeacherMonth(1)">›</button>
+    </div>
+    <div class="calendar" id="teacherCalendar"></div>
+    <p class="muted" id="teacherDateLabel">日付を選択してください。</p>
+    <h3>選択日の時間割</h3>
+    <div id="dailySchedule"></div>
+    <button class="light" onclick="window.print()">時間割を印刷する</button>
+  </div>
+  <div class="card">
+    <h2>先生・学校管理者ダッシュボード</h2>
+    <div class="notice">試作画面です。本番では先生アカウント認証と権限設定が必要です。</div>
+    <label>表示クラス</label>
+    <select id="dashboardClass" onchange="renderDashboard()"><option value="">学校全体（16クラス）</option></select>
+    <div id="dashboardStats"></div>
+    <h3>自動割り当て</h3>
+    <p class="muted">第1希望を優先し、次に第2・第3希望を順に割り当てます。</p>
+    <button onclick="autoAllocate()">自動割り当てを実行</button>
+    <div id="allocationMessage"></div>
+    <div id="allocationResults"></div>
+    <h3>提出状況・未提出家庭</h3>
+    <div id="familyStatus"></div>
+    <button class="light" onclick="exportCsv()">提出データをCSV出力</button>
+  </div>
+  <div class="card">
+    <h2>デモ認証コード一覧</h2>
+    <p class="muted">操作テスト用。実在の家庭には使用しないでください。</p>
+    <div class="scroll" id="demoCodes"></div>
+  </div>
 </section>
 </main>
 <script>
