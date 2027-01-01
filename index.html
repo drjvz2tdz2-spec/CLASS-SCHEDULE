@@ -39,12 +39,6 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
     <strong id="teacherMonthLabel"></strong>
     <button class="light" onclick="changeTeacherMonth(1)">›</button>
   </div>
-  <div class="calendar" id="teacherCalendar"></div>
-  <p class="muted" id="teacherDateLabel">日付を選択してください。</p>
-  <h3>選択日の時間割</h3>
-  <div id="dailySchedule"></div>
-  <button class="light" onclick="window.print()">時間割を印刷する</button>
-</div>
  <div class="tabs"><button id="parentTab" class="active" onclick="switchView('parent')">保護者画面</button><button id="teacherTab" class="light" onclick="switchView('teacher')">先生画面</button></div>
  <p class="muted" style="margin-bottom:0">※ 架空データ専用の操作デモです。入力内容はこのiPhoneのブラウザ内だけに保存されます。他の端末や保護者とは共有されません。</p>
 </div>
@@ -72,6 +66,12 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 </section>
 <section id="teacherView" class="hidden">
  <div class="card">
+  <div class="calendar" id="teacherCalendar"></div>
+  <p class="muted" id="teacherDateLabel">日付を選択してください。</p>
+  <h3>選択日の時間割</h3>
+  <div id="dailySchedule"></div>
+  <button class="light" onclick="window.print()">時間割を印刷する</button>
+</div>
   <h2>先生・学校管理者ダッシュボード</h2>
   <div class="notice">試作画面です。本番では先生アカウント認証と、担任は自分のクラスのみ・学校管理者は全クラスという権限設定が必要です。</div>
   <label>表示クラス</label><select id="dashboardClass" onchange="renderDashboard()"><option value="">学校全体（16クラス）</option></select>
