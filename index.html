@@ -4,23 +4,51 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#203b63"><title>CLASS SCHEDULE</title>
 <style>
-:root{--navy:#203b63;--blue:#2d639c;--pale:#edf4fb;--line:#dce4ee;--ink:#202b39;--muted:#687789;--bg:#f4f7fb}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}
-header{background:var(--navy);color:white;padding:20px 17px 17px}header h1{font-size:21px;letter-spacing:.04em;margin:0}header p{margin:5px 0 0;color:#d7e5f5;font-size:12px}
-main{max-width:760px;margin:auto;padding:14px 12px 40px}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:16px;margin:12px 0;box-shadow:0 3px 12px #203b6308}
-h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:16px 0 8px}.muted{color:var(--muted);font-size:12px;line-height:1.6}
-label{display:block;font-size:13px;font-weight:650;margin:12px 0 5px}input,select,textarea{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:white;color:var(--ink)}textarea{resize:vertical}
+
+:root{--navy:#477B66;--blue:#5F967C;--pale:#EAF3ED;--line:#DCE7DF;--ink:#29352E;--muted:#718078;--bg:#F5F8F5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}
+header{background:var(--navy);color:white;padding:20px 17px 17px}
+header h1{font-size:21px;letter-spacing:.04em;margin:0}
+header p{margin:5px 0 0;color:#DCEBE1;font-size:12px}
+main{max-width:760px;margin:auto;padding:14px 12px 40px}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:16px;margin:12px 0;box-shadow:0 3px 12px #477B6608}
+h2{font-size:17px;margin:0 0 12px}
+h3{font-size:14px;margin:16px 0 8px}
+.muted{color:var(--muted);font-size:12px;line-height:1.6}
+label{display:block;font-size:13px;font-weight:650;margin:12px 0 5px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid #CBD8CE;border-radius:10px;background:white;color:var(--ink)}
+textarea{resize:vertical}
 button{font:inherit;border:0;border-radius:11px;padding:12px 14px;background:var(--blue);color:white;font-weight:700;width:100%;margin-top:10px;cursor:pointer}
-button.light{background:#eaf0f7;color:var(--navy)}button:disabled{opacity:.35}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tabs button{margin:0}.tabs button.active{background:var(--navy)}.hidden{display:none!important}
+button.light{background:#EAF3ED;color:var(--navy)}
+button:disabled{opacity:.35}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tabs button{margin:0}
+.tabs button.active{background:var(--navy)}
+.hidden{display:none!important}
 .pill{display:inline-block;background:var(--pale);color:var(--blue);font-size:12px;font-weight:700;padding:5px 10px;border-radius:20px}
-.notice{background:#fff7df;border:1px solid #f0dfa9;padding:11px;border-radius:10px;color:#715615;font-size:12px;line-height:1.6}
-.success{color:#17663a;background:#e9f7ef;padding:10px;border-radius:9px;font-size:13px;margin-top:9px}.error{color:#a22;background:#fff0f0;padding:10px;border-radius:9px;font-size:13px;margin-top:9px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pref{border:1px solid var(--line);border-radius:12px;padding:11px;margin:10px 0}.pref b{font-size:13px;color:var(--navy)}
-.monthhead{display:flex;align-items:center;justify-content:space-between;margin:8px 0}.monthhead strong{font-size:14px}.monthhead button{width:auto;margin:0;padding:7px 12px}
-.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.dow{text-align:center;font-size:11px;color:var(--muted);padding:4px 0}.day{padding:9px 0;margin:0;border-radius:9px;background:#f0f3f7;color:#42536a;font-size:13px}.day.available{background:#e5f0fc;color:#164d83}.day.chosen{background:var(--navy);color:white}.day:disabled{opacity:.28}
-.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#f3f6fa;border-radius:10px;padding:10px}.stat strong{display:block;font-size:21px;color:var(--navy)}.stat span{font-size:11px;color:var(--muted)}
-table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:9px 5px;border-bottom:1px solid var(--line);vertical-align:top}.scroll{overflow-x:auto}
+.notice{background:#F8F5E8;border:1px solid #E9DFC0;padding:11px;border-radius:10px;color:#715F35;font-size:12px;line-height:1.6}
+.success{color:#286444;background:#E8F4EC;padding:10px;border-radius:9px;font-size:13px;margin-top:9px}
+.error{color:#A22;background:#FFF0F0;padding:10px;border-radius:9px;font-size:13px;margin-top:9px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pref{border:1px solid var(--line);border-radius:12px;padding:11px;margin:10px 0}
+.pref b{font-size:13px;color:var(--navy)}
+.monthhead{display:flex;align-items:center;justify-content:space-between;margin:8px 0}
+.monthhead strong{font-size:14px}
+.monthhead button{width:auto;margin:0;padding:7px 12px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.dow{text-align:center;font-size:11px;color:var(--muted);padding:4px 0}
+.day{padding:9px 0;margin:0;border-radius:9px;background:#F0F3F0;color:#53645A;font-size:13px}
+.day.available{background:#DDEDE2;color:#35664C}
+.day.chosen{background:var(--navy);color:white}
+.day:disabled{opacity:.28}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#EFF4F0;border-radius:10px;padding:10px}
+.stat strong{display:block;font-size:21px;color:var(--navy)}
+.stat span{font-size:11px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:9px 5px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}
 .smallbtn{width:auto;padding:7px 10px;font-size:12px;margin:3px 0}
 @media(min-width:600px){main{padding-top:22px}.card{padding:20px}}
 </style>
